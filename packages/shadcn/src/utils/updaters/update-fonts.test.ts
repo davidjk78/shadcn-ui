@@ -565,7 +565,7 @@ export default function RootLayout({
     `)
   })
 
-  it("should skip Geist font if already imported (create-next-app scenario)", async () => {
+  it("should remap create-next-app Geist variable to root font token", async () => {
     // This simulates a fresh create-next-app project with Geist already set up.
     const input = `
 import type { Metadata } from "next";
@@ -619,8 +619,17 @@ export default function RootLayout({
 
     const result = await transformLayoutFonts(input, fonts, mockConfig)
 
-    // Geist is already imported, so the layout should remain unchanged.
-    expect(result).toBe(input)
+    expect(result).toContain(
+      `const geist = Geist({subsets:['latin'],variable:'--font-sans'})`
+    )
+    expect(result).toContain(`import { cn } from "@/lib/utils";`)
+    expect(result).toContain(
+      `<html lang="en" className={cn("font-sans", geist.variable)}>`
+    )
+    expect(result).toContain(
+      "${geist.variable} ${geistMono.variable} antialiased"
+    )
+    expect(result).not.toContain("--font-geist-sans")
   })
 
   it("should add to existing next/font/google import", async () => {
